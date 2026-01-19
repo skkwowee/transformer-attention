@@ -36,8 +36,6 @@ FIGURE 1 OVERVIEW:
                                Outputs (shifted right)
 """
 
-from typing import Optional, Tuple
-
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -68,9 +66,9 @@ def scaled_dot_product_attention(
     query: torch.Tensor,
     key: torch.Tensor,
     value: torch.Tensor,
-    mask: Optional[torch.Tensor] = None,
-    dropout: Optional[nn.Dropout] = None,
-) -> Tuple[torch.Tensor, torch.Tensor]:
+    mask: torch.Tensor | None = None,
+    dropout: nn.Dropout | None = None,
+) -> tuple[torch.Tensor, torch.Tensor]:
     """
     Attention(Q, K, V) = softmax(QK^T / √d_k) V
 
@@ -175,8 +173,8 @@ class MultiHeadAttention(nn.Module):
         query: torch.Tensor,
         key: torch.Tensor,
         value: torch.Tensor,
-        mask: Optional[torch.Tensor] = None,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        mask: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         """
         Args:
             query: (batch, seq_len, d_model) - in self-attention, this is the input
@@ -368,7 +366,7 @@ class EncoderLayer(nn.Module):
         self.dropout = nn.Dropout(dropout)
 
     def forward(
-        self, x: torch.Tensor, mask: Optional[torch.Tensor] = None
+        self, x: torch.Tensor, mask: torch.Tensor | None = None
     ) -> torch.Tensor:
         # Self-attention with residual connection and layer norm
         # "Add & Norm" in figure = x + Sublayer(x), then LayerNorm
@@ -444,8 +442,8 @@ class DecoderLayer(nn.Module):
         self,
         x: torch.Tensor,
         encoder_output: torch.Tensor,
-        src_mask: Optional[torch.Tensor] = None,
-        tgt_mask: Optional[torch.Tensor] = None,
+        src_mask: torch.Tensor | None = None,
+        tgt_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
         # Masked self-attention (causal - can't look at future tokens)
         attn_output, _ = self.self_attention(x, x, x, tgt_mask)
@@ -514,7 +512,7 @@ class Transformer(nn.Module):
         self.d_model = d_model
 
     def encode(
-        self, src: torch.Tensor, src_mask: Optional[torch.Tensor] = None
+        self, src: torch.Tensor, src_mask: torch.Tensor | None = None
     ) -> torch.Tensor:
         """
         Encode the source sequence.
@@ -536,8 +534,8 @@ class Transformer(nn.Module):
         self,
         tgt: torch.Tensor,
         encoder_output: torch.Tensor,
-        src_mask: Optional[torch.Tensor] = None,
-        tgt_mask: Optional[torch.Tensor] = None,
+        src_mask: torch.Tensor | None = None,
+        tgt_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """
         Decode the target sequence given encoder output.
@@ -560,8 +558,8 @@ class Transformer(nn.Module):
         self,
         src: torch.Tensor,
         tgt: torch.Tensor,
-        src_mask: Optional[torch.Tensor] = None,
-        tgt_mask: Optional[torch.Tensor] = None,
+        src_mask: torch.Tensor | None = None,
+        tgt_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """
         Full forward pass through the Transformer.
